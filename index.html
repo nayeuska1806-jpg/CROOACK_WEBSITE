@@ -1,0 +1,1979 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CROAACK — El juego de cartas de sabotaje anfibio</title>
+  
+  <!-- Google Fonts: Tipografías con mucha personalidad (display gamberra + cuerpo legible) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       VARIABLES DE DISEÑO Y PALETA 1 (POR DEFECTO: ESTANQUE CLÁSICO)
+       ========================================================================== */
+    :root {
+      --bg-pond: #F3F8EC;          /* Fondo principal claro */
+      --bg-hero-top: #E2F4CE;      /* Degradado superior del Hero */
+      --bg-section-alt: #E7F3DC;   /* Fondo sección Cómo se Juega */
+      --bg-dark: #112A24;          /* Verde abisal profundo */
+      --bg-dark-card: #1B3D34;     /* Tarjetas sobre fondo oscuro */
+      --bg-card: #FFFFFF;
+      
+      --green-lime: #8CE034;       /* Verde principal vibrante */
+      --green-mid: #28965A;        /* Verde medio de acento */
+      --yellow-bug: #FFD23F;       /* Acento secundario cálido */
+      --pink-tongue: #FF4D6D;      /* Acento contraste / ataque */
+      --cyan-splash: #00BBF9;      /* Acento numeración / agua */
+      --ink: #131B18;              /* Tinta negra orgánica para bordes */
+      
+      --border-thick: 3px solid var(--ink);
+      --shadow-brutal: 6px 6px 0px var(--ink);
+      --shadow-brutal-sm: 4px 4px 0px var(--ink);
+      --shadow-brutal-lg: 10px 10px 0px var(--ink);
+      
+      --font-display: 'Fredoka', cursive, sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    /* ==========================================================================
+       PALETA 2: PANTANO TÓXICO (Neón ácido, menta radioactivo y morado)
+       ========================================================================== */
+    body.theme-toxic {
+      --bg-pond: #EFFAF4;
+      --bg-hero-top: #C7F9CC;
+      --bg-section-alt: #D8F3DC;
+      --bg-dark: #0D1F22;
+      --bg-dark-card: #163338;
+      
+      --green-lime: #38EF7D;
+      --green-mid: #11998E;
+      --yellow-bug: #C77DFF;
+      --pink-tongue: #FF2A85;
+      --cyan-splash: #00F5D4;
+      --ink: #0B1315;
+    }
+
+    /* ==========================================================================
+       PALETA 3: SELVA TROPICAL (Esmeralda intenso, jade y dorado)
+       ========================================================================== */
+    body.theme-jungle {
+      --bg-pond: #F4F7F2;
+      --bg-hero-top: #D4E6D1;
+      --bg-section-alt: #E0ECE0;
+      --bg-dark: #0B2518;
+      --bg-dark-card: #143D29;
+      
+      --green-lime: #52B788;
+      --green-mid: #2D6A4F;
+      --yellow-bug: #FFB703;
+      --pink-tongue: #FB5607;
+      --cyan-splash: #48CAE4;
+      --ink: #101C15;
+    }
+
+    /* ==========================================================================
+       PALETA 4: MUSGO & LODO (Oliva editorial, crema papel y terracota)
+       ========================================================================== */
+    body.theme-moss {
+      --bg-pond: #F7F5EB;
+      --bg-hero-top: #E6E8D3;
+      --bg-section-alt: #ECEEE0;
+      --bg-dark: #252B1E;
+      --bg-dark-card: #363F2B;
+      
+      --green-lime: #A7C957;
+      --green-mid: #6A994E;
+      --yellow-bug: #F2CC8F;
+      --pink-tongue: #BC4749;
+      --cyan-splash: #81B29A;
+      --ink: #1C2017;
+    }
+
+    /* ==========================================================================
+       RESET Y ESTILOS BASE
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-pond);
+      color: var(--ink);
+      line-height: 1.6;
+      overflow-x: hidden;
+      background-image: radial-gradient(rgba(19, 27, 24, 0.08) 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: var(--font-display);
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    section {
+      padding: 88px 0;
+    }
+
+    /* ==========================================================================
+       SELECTOR FLOTANTE DE PALETAS Y RUEDA DE COLOR MANUAL POR ELEMENTO
+       ========================================================================== */
+    .palette-switcher-widget {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .switcher-controls-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .palette-btn,
+    .customizer-toggle-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background-color: var(--bg-dark);
+      color: #FFFFFF;
+      border: 3px solid var(--ink);
+      box-shadow: var(--shadow-brutal);
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-family: var(--font-display);
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .customizer-toggle-btn {
+      background-color: var(--yellow-bug);
+      color: var(--ink);
+    }
+
+    .palette-btn:hover,
+    .customizer-toggle-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 8px 8px 0px var(--ink);
+    }
+
+    .palette-btn:active,
+    .customizer-toggle-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px var(--ink);
+    }
+
+    .palette-dots {
+      display: flex;
+      gap: 4px;
+    }
+
+    .palette-dots span {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid #FFFFFF;
+      display: inline-block;
+    }
+
+    .color-picker-panel {
+      display: none;
+      width: 300px;
+      background-color: #FFFFFF;
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-brutal-lg);
+      padding: 18px;
+      animation: popIn 0.2s ease;
+    }
+
+    .color-picker-panel.open {
+      display: block;
+    }
+
+    .color-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 2px dashed #CBD8D2;
+    }
+
+    .color-panel-header h4 {
+      font-size: 1.1rem;
+    }
+
+    .reset-colors-btn {
+      background: var(--bg-pond);
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .reset-colors-btn:hover {
+      background: var(--yellow-bug);
+    }
+
+    .color-control-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .color-control-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .color-control-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .color-hex-code {
+      font-family: monospace;
+      font-size: 0.78rem;
+      background: var(--bg-pond);
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--ink);
+    }
+
+    input[type="color"].wheel-input {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 34px;
+      height: 34px;
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      cursor: pointer;
+      background: none;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    input[type="color"].wheel-input::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+
+    input[type="color"].wheel-input::-webkit-color-swatch {
+      border: none;
+      border-radius: 50%;
+    }
+
+    /* ==========================================================================
+       COMPONENTES REUTILIZABLES (BOTONES, ETIQUETAS, CABECERAS)
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 700;
+      padding: 14px 28px;
+      border-radius: 999px;
+      border: var(--border-thick);
+      box-shadow: var(--shadow-brutal-sm);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: var(--shadow-brutal);
+    }
+
+    .btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--ink);
+    }
+
+    .btn-primary {
+      background-color: var(--green-lime);
+      color: var(--ink);
+    }
+
+    .btn-secondary {
+      background-color: var(--yellow-bug);
+      color: var(--ink);
+    }
+
+    .section-tag {
+      display: inline-block;
+      background-color: var(--yellow-bug);
+      border: var(--border-thick);
+      box-shadow: 3px 3px 0px var(--ink);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      transform: rotate(-1.5deg);
+      transition: background-color 0.2s ease;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 56px;
+    }
+
+    .section-header h2 {
+      font-size: clamp(2.2rem, 4vw, 3.2rem);
+      margin-bottom: 16px;
+    }
+
+    .section-header p {
+      font-size: 1.12rem;
+      color: #34443E;
+      font-weight: 500;
+    }
+
+    /* ==========================================================================
+       1. NAVBAR FIJA
+       ========================================================================== */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+      background-color: var(--bg-pond);
+      border-bottom: var(--border-thick);
+      padding: 14px 0;
+      transition: background-color 0.25s ease;
+    }
+
+    .nav-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .logo-badge {
+      background-color: var(--green-lime);
+      border: var(--border-thick);
+      box-shadow: 3px 3px 0px var(--ink);
+      padding: 4px 12px;
+      border-radius: 12px;
+      transform: rotate(-3deg);
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .logo:hover .logo-badge {
+      transform: rotate(2deg) scale(1.05);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-weight: 700;
+      font-size: 0.98rem;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--green-mid);
+    }
+
+    .nav-cta {
+      padding: 10px 20px;
+      font-size: 1rem;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: var(--yellow-bug);
+      border: var(--border-thick);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       2. HERO SECTION
+       ========================================================================== */
+    .hero {
+      padding-top: 140px;
+      padding-bottom: 90px;
+      background: linear-gradient(180deg, var(--bg-hero-top) 0%, var(--bg-pond) 100%);
+      border-bottom: var(--border-thick);
+      position: relative;
+      transition: background 0.25s ease;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--pink-tongue);
+      color: #FFFFFF;
+      font-family: var(--font-display);
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: var(--border-thick);
+      box-shadow: 3px 3px 0px var(--ink);
+      margin-bottom: 20px;
+      transform: rotate(-1deg);
+      transition: background-color 0.2s ease;
+    }
+
+    .hero h1 {
+      font-size: clamp(3.4rem, 6.5vw, 5.4rem);
+      color: var(--ink);
+      text-shadow: 4px 4px 0px var(--green-lime);
+      margin-bottom: 18px;
+      transition: text-shadow 0.2s ease;
+    }
+
+    .hero-lead {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #22302B;
+      margin-bottom: 32px;
+      max-width: 560px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .hero-visual {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .tuckbox-mockup-slot {
+      width: 100%;
+      max-width: 400px;
+      aspect-ratio: 3 / 4;
+      background: linear-gradient(145deg, var(--green-mid), var(--bg-dark));
+      border: 4px solid var(--ink);
+      border-radius: 24px;
+      box-shadow: var(--shadow-brutal-lg);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px;
+      color: #FFFFFF;
+      transform: rotate(3deg);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease;
+      overflow: hidden;
+    }
+
+    .tuckbox-mockup-slot:hover {
+      transform: rotate(0deg) translateY(-8px) scale(1.02);
+    }
+
+    .tuckbox-mockup-slot img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 2;
+    }
+
+    .mockup-placeholder-art {
+      border: 2px dashed rgba(255, 255, 255, 0.45);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      margin: auto 0;
+      background: rgba(17, 42, 36, 0.55);
+    }
+
+    .mockup-frog-emoji {
+      font-size: 5rem;
+      display: block;
+      margin-bottom: 10px;
+      filter: drop-shadow(0 6px 0 var(--ink));
+    }
+
+    .floating-sticker {
+      position: absolute;
+      background: var(--yellow-bug);
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-weight: 700;
+      padding: 12px 18px;
+      border: var(--border-thick);
+      border-radius: 50%;
+      box-shadow: var(--shadow-brutal-sm);
+      z-index: 5;
+      text-align: center;
+      line-height: 1.1;
+      transition: background-color 0.2s ease;
+    }
+
+    .sticker-top {
+      top: -16px;
+      right: 12px;
+      transform: rotate(12deg);
+      background: var(--pink-tongue);
+      color: #fff;
+    }
+
+    .sticker-bottom {
+      bottom: -14px;
+      left: 8px;
+      transform: rotate(-10deg);
+    }
+
+    /* ==========================================================================
+       3. FICHA TÉCNICA
+       ========================================================================== */
+    .specs-bar {
+      background-color: var(--bg-dark);
+      color: #FFFFFF;
+      padding: 44px 0;
+      border-bottom: var(--border-thick);
+      transition: background-color 0.25s ease;
+    }
+
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+
+    .spec-badge {
+      background-color: var(--bg-dark-card);
+      border: 3px solid var(--green-lime);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: transform 0.2s ease, background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .spec-badge:hover {
+      transform: translateY(-4px);
+    }
+
+    .spec-icon {
+      font-size: 2rem;
+      background: var(--green-lime);
+      color: var(--ink);
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      border: 2px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease;
+    }
+
+    .spec-info span {
+      display: block;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #A7C9BE;
+      font-weight: 700;
+    }
+
+    .spec-info strong {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      color: #FFFFFF;
+    }
+
+    /* ==========================================================================
+       4. LAS 4 FACCIONES DE RANAS
+       ========================================================================== */
+    .frogs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 28px;
+    }
+
+    .frog-card {
+      background-color: var(--bg-card);
+      border: var(--border-thick);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-brutal);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+      cursor: pointer;
+    }
+
+    .frog-card:hover {
+      transform: translateY(-10px) rotate(-1deg);
+      box-shadow: var(--shadow-brutal-lg);
+    }
+
+    .frog-card-art {
+      height: 210px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-bottom: var(--border-thick);
+      padding: 16px;
+      text-align: center;
+    }
+
+    .frog-toro .frog-card-art { background-color: #FF8FA3; }
+    .frog-dardo .frog-card-art { background-color: #C77DFF; }
+    .frog-arboricola .frog-card-art { background-color: var(--green-lime); }
+    .frog-pacman .frog-card-art { background-color: var(--yellow-bug); }
+
+    .frog-card-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: absolute;
+      inset: 0;
+    }
+
+    .frog-art-placeholder {
+      font-size: 4.2rem;
+      filter: drop-shadow(0 4px 0 var(--ink));
+    }
+
+    .art-hint {
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      margin-top: 8px;
+    }
+
+    .frog-role-tag {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .frog-card-body {
+      padding: 24px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .frog-card-body h3 {
+      font-size: 1.6rem;
+      margin-bottom: 10px;
+    }
+
+    .frog-ability {
+      background-color: var(--bg-pond);
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      transition: background-color 0.25s ease;
+    }
+
+    .frog-pond-note {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--green-mid);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ==========================================================================
+       5. CÓMO SE JUEGA
+       ========================================================================== */
+    .how-to-play {
+      background-color: var(--bg-section-alt);
+      border-top: var(--border-thick);
+      border-bottom: var(--border-thick);
+      transition: background-color 0.25s ease;
+    }
+
+    .setup-banner {
+      background: #FFFFFF;
+      border: var(--border-thick);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-brutal);
+      padding: 28px 32px;
+      margin-bottom: 44px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 24px;
+      align-items: center;
+    }
+
+    .setup-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .setup-num {
+      background: var(--cyan-splash);
+      border: var(--border-thick);
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease;
+    }
+
+    .phases-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-bottom: 36px;
+    }
+
+    .phase-card {
+      background: #FFFFFF;
+      border: var(--border-thick);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-brutal);
+      padding: 28px;
+      position: relative;
+    }
+
+    .phase-step {
+      display: inline-block;
+      background: var(--green-lime);
+      border: 2px solid var(--ink);
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      transition: background-color 0.2s ease;
+    }
+
+    .phase-card h3 {
+      font-size: 1.55rem;
+      margin-bottom: 12px;
+    }
+
+    .action-list {
+      list-style: none;
+      margin-top: 12px;
+    }
+
+    .action-list li {
+      padding: 6px 0;
+      border-bottom: 1px dashed #CBD8D2;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .action-list li:last-child {
+      border-bottom: none;
+    }
+
+    .reaction-callout {
+      background: var(--pink-tongue);
+      color: #FFFFFF;
+      border: var(--border-thick);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-brutal);
+      padding: 26px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      transition: background-color 0.2s ease;
+    }
+
+    .reaction-callout h3 {
+      font-size: 1.6rem;
+      margin-bottom: 6px;
+    }
+
+    .reaction-callout p {
+      font-weight: 600;
+      max-width: 760px;
+    }
+
+    /* ==========================================================================
+       6. EL MAZO Y EL CAOS
+       ========================================================================== */
+    .deck-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+
+    .tab-btn {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      padding: 12px 22px;
+      border-radius: 999px;
+      border: var(--border-thick);
+      background: #FFFFFF;
+      cursor: pointer;
+      box-shadow: var(--shadow-brutal-sm);
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--yellow-bug);
+      transform: translate(-2px, -2px);
+      box-shadow: var(--shadow-brutal);
+    }
+
+    .deck-panel {
+      display: none;
+      background: #FFFFFF;
+      border: var(--border-thick);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-brutal);
+      padding: 36px;
+      animation: popIn 0.25s ease;
+    }
+
+    .deck-panel.active {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-examples-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .mini-card-tag {
+      background: var(--bg-pond);
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 12px 14px;
+      transition: background-color 0.25s ease;
+    }
+
+    .mini-card-tag strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+
+    .mini-card-tag span {
+      font-size: 0.88rem;
+      color: #3A4B44;
+    }
+
+    .sample-card-preview {
+      width: 240px;
+      aspect-ratio: 63.5 / 88;
+      margin: 0 auto;
+      border: 4px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: var(--shadow-brutal);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      transform: rotate(2deg);
+      transition: transform 0.25s ease;
+    }
+
+    .sample-card-preview:hover {
+      transform: rotate(-2deg) scale(1.04);
+    }
+
+    .mechanics-highlight {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      margin-top: 40px;
+    }
+
+    .mechanic-box {
+      background: var(--bg-dark);
+      color: #FFFFFF;
+      border: var(--border-thick);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-brutal);
+      transition: background-color 0.25s ease;
+    }
+
+    .mechanic-box h4 {
+      color: var(--green-lime);
+      font-size: 1.4rem;
+      margin-bottom: 10px;
+    }
+
+    /* ==========================================================================
+       7. SOBRE EL TFG Y PRODUCCIÓN GRÁFICA
+       ========================================================================== */
+    .tfg-section {
+      background-color: #FFFFFF;
+      border-top: var(--border-thick);
+      border-bottom: var(--border-thick);
+    }
+
+    .tfg-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px;
+    }
+
+    .tfg-pill {
+      background: var(--bg-pond);
+      border: var(--border-thick);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      box-shadow: var(--shadow-brutal-sm);
+      transition: background-color 0.25s ease;
+    }
+
+    .tfg-pill h3 {
+      font-size: 1.35rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-backs-showcase {
+      margin-top: 40px;
+      background: var(--bg-section-alt);
+      border: var(--border-thick);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      transition: background-color 0.25s ease;
+    }
+
+    .backs-visual {
+      display: flex;
+      gap: 16px;
+    }
+
+    .back-demo {
+      width: 90px;
+      height: 125px;
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      box-shadow: 4px 4px 0 var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      text-align: center;
+      padding: 8px;
+      font-weight: 700;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* ==========================================================================
+       8. FOOTER
+       ========================================================================== */
+    footer {
+      background-color: var(--bg-dark);
+      color: #FFFFFF;
+      padding: 56px 0 32px;
+      transition: background-color 0.25s ease;
+    }
+
+    .footer-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 32px;
+      padding-bottom: 36px;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .footer-brand p {
+      color: #B4CEC5;
+      max-width: 380px;
+      margin-top: 12px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 40px;
+    }
+
+    .footer-col h4 {
+      color: var(--green-lime);
+      margin-bottom: 12px;
+      font-size: 1.15rem;
+    }
+
+    .footer-col ul {
+      list-style: none;
+    }
+
+    .footer-col li {
+      margin-bottom: 8px;
+      color: #D6E6E0;
+    }
+
+    .footer-col a:hover {
+      color: var(--yellow-bug);
+    }
+
+    .footer-bottom {
+      padding-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.9rem;
+      color: #94B3A8;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE DESIGN
+       ========================================================================== */
+    @media (max-width: 920px) {
+      .hero-grid,
+      .deck-panel.active {
+        grid-template-columns: 1fr;
+      }
+
+      .phases-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-visual {
+        margin-top: 20px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        background: var(--bg-pond);
+        border-bottom: var(--border-thick);
+        flex-direction: column;
+        padding: 20px;
+        gap: 16px;
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .menu-toggle {
+        display: block;
+      }
+
+      .nav-cta {
+        display: none;
+      }
+
+      .palette-switcher-widget {
+        bottom: 16px;
+        right: 16px;
+      }
+
+      .color-picker-panel {
+        width: 270px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       WIDGET FLOTANTE: 4 PALETAS VERDES + RUEDA DE COLOR MANUAL POR ELEMENTO
+       ======================================================================== -->
+  <div class="palette-switcher-widget">
+    <!-- Panel desplegable con ruedas de color por elemento -->
+    <div class="color-picker-panel" id="colorPickerPanel">
+      <div class="color-panel-header">
+        <h4>🎛️ Color por Elemento</h4>
+        <button class="reset-colors-btn" id="resetColorsBtn" title="Restablecer colores manuales">↺ Reset</button>
+      </div>
+
+      <div class="color-control-item">
+        <label for="pickerLime">Verde Principal</label>
+        <div class="color-control-right">
+          <span class="color-hex-code" id="hexLime">#8CE034</span>
+          <input type="color" class="wheel-input" id="pickerLime" data-var="--green-lime" value="#8CE034">
+        </div>
+      </div>
+
+      <div class="color-control-item">
+        <label for="pickerDark">Fondo Oscuro / Bar</label>
+        <div class="color-control-right">
+          <span class="color-hex-code" id="hexDark">#112A24</span>
+          <input type="color" class="wheel-input" id="pickerDark" data-var="--bg-dark" value="#112A24">
+        </div>
+      </div>
+
+      <div class="color-control-item">
+        <label for="pickerPond">Fondo de Estanque</label>
+        <div class="color-control-right">
+          <span class="color-hex-code" id="hexPond">#F3F8EC</span>
+          <input type="color" class="wheel-input" id="pickerPond" data-var="--bg-pond" value="#F3F8EC">
+        </div>
+      </div>
+
+      <div class="color-control-item">
+        <label for="pickerYellow">Acento Cálido</label>
+        <div class="color-control-right">
+          <span class="color-hex-code" id="hexYellow">#FFD23F</span>
+          <input type="color" class="wheel-input" id="pickerYellow" data-var="--yellow-bug" value="#FFD23F">
+        </div>
+      </div>
+
+      <div class="color-control-item">
+        <label for="pickerPink">Acento Ataque</label>
+        <div class="color-control-right">
+          <span class="color-hex-code" id="hexPink">#FF4D6D</span>
+          <input type="color" class="wheel-input" id="pickerPink" data-var="--pink-tongue" value="#FF4D6D">
+        </div>
+      </div>
+    </div>
+
+    <div class="switcher-controls-row">
+      <button class="customizer-toggle-btn" id="customizerToggleBtn" title="Abrir ruedas de color manuales">
+        🎡 Ruedas
+      </button>
+
+      <button class="palette-btn" id="paletteSwitcherBtn" title="Haz clic para probar las 4 paletas verdes">
+        <div class="palette-dots" id="paletteDots">
+          <span style="background:#8CE034;"></span>
+          <span style="background:#28965A;"></span>
+          <span style="background:#112A24;"></span>
+        </div>
+        <span id="paletteLabel">🎨 Paleta 1/4: Estanque Clásico</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       1. NAVBAR FIJA
+       ======================================================================== -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="#" class="logo">
+        <span class="logo-badge">CROAACK</span>
+      </a>
+
+      <nav>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="#ranas">Las 4 Ranas</a></li>
+          <li><a href="#como-jugar">Cómo se Juega</a></li>
+          <li><a href="#mazo">El Mazo y Caos</a></li>
+          <li><a href="#tfg">Producción TFG</a></li>
+        </ul>
+      </nav>
+
+      <a href="#como-jugar" class="btn btn-primary nav-cta">Ver Reglas</a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú">☰</button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       2. HERO SECTION
+       ======================================================================== -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="hero-badge">🐸 Juego de cartas filler · Take-That</span>
+        <h1>CROAACK</h1>
+        <p class="hero-lead">
+          El estanque es pequeño, los insectos son escasos y tus amigos tienen muy mala leche. Devora bichos, sabotea charcas ajenas y sobrevive al vómito explosivo antes de que alguien se corone rey del lodo.
+        </p>
+        <div class="hero-actions">
+          <a href="#ranas" class="btn btn-primary">Conoce a las Ranas</a>
+          <a href="#mazo" class="btn btn-secondary">Explorar el Mazo</a>
+        </div>
+      </div>
+
+      <!-- ESPACIO PARA EL MOCKUP DEL TUCKBOX / ARTE PRINCIPAL -->
+      <div class="hero-visual">
+        <div class="floating-sticker sticker-top">¡100%<br>SABOTAJE!</div>
+        
+        <div class="tuckbox-mockup-slot">
+          <!-- INSTRUCCIÓN PARA TU TFG: 
+               Descomenta la línea <img> de abajo y pon la ruta de tu fotografía/mockup real del tuckbox. -->
+          <!-- <img src="ruta/a/tu-mockup-tuckbox-croaack.png" alt="Caja Tuckbox del juego CROAACK"> -->
+          
+          <div style="display:flex; justify-content:space-between; font-family:var(--font-display); font-size:0.9rem;">
+            <span>EDICIÓN TFG</span>
+            <span>54 + 4 CARTAS</span>
+          </div>
+
+          <div class="mockup-placeholder-art">
+            <span class="mockup-frog-emoji">🐸🪰</span>
+            <h3 style="font-size:1.5rem; margin-bottom:8px;">MOCKUP TUCKBOX</h3>
+            <p style="font-size:0.85rem; opacity:0.9;">
+              [Coloca aquí el render 3D o fotografía de estudio de tu caja troquelada en &lt;img&gt;]
+            </p>
+          </div>
+
+          <div style="text-align:center; font-family:var(--font-display); color:var(--green-lime);">
+            ¡CROA MÁS FUERTE O MUERE EN EL BARRO!
+          </div>
+        </div>
+
+        <div class="floating-sticker sticker-bottom">Partidas de<br>10-15 min</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       3. FICHA TÉCNICA
+       ======================================================================== -->
+  <div class="specs-bar">
+    <div class="container">
+      <div class="specs-grid">
+        <div class="spec-badge">
+          <div class="spec-icon">👥</div>
+          <div class="spec-info">
+            <span>Jugadores</span>
+            <strong>2 – 5 jugadores</strong>
+          </div>
+        </div>
+
+        <div class="spec-badge">
+          <div class="spec-icon">⏱️</div>
+          <div class="spec-info">
+            <span>Duración</span>
+            <strong>10 – 15 min</strong>
+          </div>
+        </div>
+
+        <div class="spec-badge">
+          <div class="spec-icon">🎂</div>
+          <div class="spec-info">
+            <span>Edad recomendada</span>
+            <strong>+8 años</strong>
+          </div>
+        </div>
+
+        <div class="spec-badge">
+          <div class="spec-icon">🏆</div>
+          <div class="spec-info">
+            <span>Condición de Victoria</span>
+            <strong>5 insectos (6 Rana Toro)</strong>
+          </div>
+        </div>
+
+        <div class="spec-badge">
+          <div class="spec-icon">🃏</div>
+          <div class="spec-info">
+            <span>Componentes</span>
+            <strong>54 cartas + 4 ranas + 1 dado</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       4. LAS 4 FACCIONES DE RANAS (ASIMETRÍA)
+       ======================================================================== -->
+  <section id="ranas">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Asimetría en el estanque</span>
+        <h2>4 Ranas, 4 Formas de Dar Guerra</h2>
+        <p>
+          Cada jugador elige una carta de personaje que preside su propia <strong>charca individual</strong>. Son cartas independientes con reverso exclusivo que nunca se mezclan en el mazo principal.
+        </p>
+      </div>
+
+      <div class="frogs-grid">
+        <!-- RANA 1: RANA TORO -->
+        <article class="frog-card frog-toro">
+          <div class="frog-card-art">
+            <span class="frog-role-tag">La Glotona</span>
+            <!-- REEMPLAZAR POR TU ILUSTRACIÓN: <img src="img/rana-toro.png" alt="Ilustración Rana Toro"> -->
+            <div class="frog-art-placeholder">🐸🍔</div>
+            <span class="art-hint">Ilustración Rana Toro</span>
+          </div>
+          <div class="frog-card-body">
+            <div>
+              <h3>Rana Toro</h3>
+              <div class="frog-ability">
+                <strong>Habilidad:</strong> Tiene el estómago blindado: es <strong>inmune a Vómito Explosivo</strong>. Eso sí, su apetito exige <strong>6 insectos para ganar</strong> en lugar de 5.
+              </div>
+            </div>
+            <div class="frog-pond-note">🪷 Carta de charca independiente</div>
+          </div>
+        </article>
+
+        <!-- RANA 2: RANA DE DARDO / FLECHA -->
+        <article class="frog-card frog-dardo">
+          <div class="frog-card-art">
+            <span class="frog-role-tag">La Tóxica</span>
+            <!-- REEMPLAZAR POR TU ILUSTRACIÓN: <img src="img/rana-dardo.png" alt="Ilustración Rana de Dardo"> -->
+            <div class="frog-art-placeholder">🐸☠️</div>
+            <span class="art-hint">Ilustración Rana de Dardo</span>
+          </div>
+          <div class="frog-card-body">
+            <div>
+              <h3>Rana de Dardo</h3>
+              <div class="frog-ability">
+                <strong>Habilidad:</strong> Piel venenosa al tacto. Cada vez que un rival la <strong>ataca directamente</strong>, el agresor sufre el veneno y <strong>descarta 1 carta al azar</strong> de su mano.
+              </div>
+            </div>
+            <div class="frog-pond-note">🪷 Carta de charca independiente</div>
+          </div>
+        </article>
+
+        <!-- RANA 3: RANA ARBORÍCOLA -->
+        <article class="frog-card frog-arboricola">
+          <div class="frog-card-art">
+            <span class="frog-role-tag">La Ninja</span>
+            <!-- REEMPLAZAR POR TU ILUSTRACIÓN: <img src="img/rana-arboricola.png" alt="Ilustración Rana Arborícola"> -->
+            <div class="frog-art-placeholder">🐸🥷</div>
+            <span class="art-hint">Ilustración Rana Arborícola</span>
+          </div>
+          <div class="frog-card-body">
+            <div>
+              <h3>Rana Arborícola</h3>
+              <div class="frog-ability">
+                <strong>Habilidad:</strong> Reflejos acrobáticos. <strong>Una vez por ronda</strong> ante un ataque directo, tira el dado temático; si saca <strong>5 o 6, esquiva todo el ataque</strong>.
+              </div>
+            </div>
+            <div class="frog-pond-note">🪷 Carta de charca independiente</div>
+          </div>
+        </article>
+
+        <!-- RANA 4: RANITA PACMAN -->
+        <article class="frog-card frog-pacman">
+          <div class="frog-card-art">
+            <span class="frog-role-tag">La Emboscada</span>
+            <!-- REEMPLAZAR POR TU ILUSTRACIÓN: <img src="img/ranita-pacman.png" alt="Ilustración Ranita Pacman"> -->
+            <div class="frog-art-placeholder">🐸👾</div>
+            <span class="art-hint">Ilustración Ranita Pacman</span>
+          </div>
+          <div class="frog-card-body">
+            <div>
+              <h3>Ranita Pacman</h3>
+              <div class="frog-ability">
+                <strong>Habilidad:</strong> Camuflada en el lodo. <strong>Una vez cada 2 turnos</strong>, en lugar de robar del mazo, puede robar <strong>1 insecto o 1 carta de la mano de su izquierda</strong>.
+              </div>
+            </div>
+            <div class="frog-pond-note">🪷 Carta de charca independiente</div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       5. CÓMO SE JUEGA
+       ======================================================================== -->
+  <section id="como-jugar" class="how-to-play">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Reglas en 60 segundos</span>
+        <h2>Cómo se Juega a CROAACK</h2>
+        <p>Sin manuales eternos. Reparte, croa con dignidad y empieza a arruinarle el festín a tus vecinos.</p>
+      </div>
+
+      <div class="setup-banner">
+        <div class="setup-item">
+          <div class="setup-num">1</div>
+          <div>
+            <strong>Charca propia:</strong> Coloca tu carta de rana frente a ti. Será la zona donde acumules tus insectos.
+          </div>
+        </div>
+        <div class="setup-item">
+          <div class="setup-num">2</div>
+          <div>
+            <strong>Mano inicial:</strong> Baraja las 54 cartas del mazo principal y reparte <strong>4 cartas iniciales</strong> a cada jugador.
+          </div>
+        </div>
+        <div class="setup-item">
+          <div class="setup-num">3</div>
+          <div>
+            <strong>Jugador inicial:</strong> Empieza quien mejor imite el <strong>croar de una rana</strong>. El juego sigue en <strong>sentido horario</strong>.
+          </div>
+        </div>
+      </div>
+
+      <div class="phases-grid">
+        <div class="phase-card">
+          <span class="phase-step">FASE 1</span>
+          <h3>Robar 1 carta</h3>
+          <p>
+            Al comenzar tu turno, roba <strong>1 carta del mazo principal</strong> (o activa la habilidad de emboscada si eres la Ranita Pacman y te toca).
+          </p>
+        </div>
+
+        <div class="phase-card">
+          <span class="phase-step">FASE 2</span>
+          <h3>Jugar 1 carta de acción</h3>
+          <p>Elige una única jugada de tu mano:</p>
+          <ul class="action-list">
+            <li>🪷 <strong>Construir Charca:</strong> Baja un insecto a tu zona.</li>
+            <li>💥 <strong>Atacar / Sabotear:</strong> Fastidia a un rival o su charca.</li>
+            <li>🎲 <strong>Activar Evento:</strong> Desata el caos del estanque.</li>
+            <li>🗑️ <strong>Descartar:</strong> Tira 1 carta si no quieres jugarla.</li>
+          </ul>
+        </div>
+
+        <div class="phase-card">
+          <span class="phase-step">FASE 3</span>
+          <h3>Fin de turno</h3>
+          <p>
+            <strong>Comprueba la victoria:</strong> Si tienes 5 insectos limpios en tu charca (6 con Rana Toro), ¡ganas al instante! Si no, ajusta tu <strong>límite de 6 cartas en mano</strong> descartando el sobrante.
+          </p>
+        </div>
+      </div>
+
+      <div class="reaction-callout">
+        <div>
+          <h3>⚡ ¡Alto ahí! Cartas de Defensa / Reacción</h3>
+          <p>
+            No te quedes mirando mientras te roban la cena. Las cartas de <strong>Defensa / Reacción</strong> se juegan <strong>de forma inmediata fuera de tu turno</strong> para bloquear ataques, devolver sabotajes o salvarte en el último segundo.
+          </p>
+        </div>
+        <span style="font-size:3rem;">🛡️🐸</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       6. EL MAZO Y EL CAOS
+       ======================================================================== -->
+  <section id="mazo">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">54 cartas de pura maldad</span>
+        <h2>El Mazo y el Caos</h2>
+        <p>Explora las 4 categorías del mazo principal y descubre cómo convertir una partida tranquila en una guerra anfibia.</p>
+      </div>
+
+      <div class="deck-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="insectos">🪰 Insectos / Objetivos</button>
+        <button class="tab-btn" data-tab="ataque">💣 Ataque / Sabotaje</button>
+        <button class="tab-btn" data-tab="defensa">🛡️ Defensa / Reacción</button>
+        <button class="tab-btn" data-tab="evento">🎲 Evento / Dado</button>
+      </div>
+
+      <div class="deck-panel active" id="panel-insectos">
+        <div>
+          <h3 style="font-size:1.9rem; margin-bottom:10px;">Insectos / Objetivos</h3>
+          <p>El combustible de toda rana ambiciosa. Bájalos a tu charca durante la Fase 2 para acercarte a los 5 insectos de la victoria (o 6 si juegas con la Rana Toro).</p>
+          <div class="card-examples-grid">
+            <div class="mini-card-tag">
+              <strong>🦟 Mosquito Jugoso</strong>
+              <span>Un clásico crujiente. Suma +1 insecto en tu charca.</span>
+            </div>
+            <div class="mini-card-tag">
+              <strong>🪲 Escarabajo Dorado</strong>
+              <span>Bocado de lujo listo para puntuar si logras protegerlo.</span>
+            </div>
+            <div class="mini-card-tag">
+              <strong>🪰 Mosca Cojonera</strong>
+              <span>Objetivo estándar: deliciosa, pero muy codiciada por tus vecinos.</span>
+            </div>
+          </div>
+        </div>
+        <div class="sample-card-preview" style="background:#D8F3DC;">
+          <span style="font-family:var(--font-display); font-size:0.85rem; background:#fff; border:2px solid var(--ink); border-radius:99px; padding:2px 10px;">INSECTO</span>
+          <div style="font-size:4rem;">🪰</div>
+          <div>
+            <strong style="font-family:var(--font-display); font-size:1.2rem; display:block;">Mosca Sabrosa</strong>
+            <small style="font-weight:600;">+1 punto en tu charca</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="deck-panel" id="panel-ataque">
+        <div>
+          <h3 style="font-size:1.9rem; margin-bottom:10px;">Ataque / Sabotaje</h3>
+          <p>La esencia <em>take-that</em> de CROAACK. Destruye, roba o inutiliza los insectos de tus rivales cuando estén a punto de ganar.</p>
+          <div class="card-examples-grid">
+            <div class="mini-card-tag">
+              <strong>🤮 Vómito Explosivo</strong>
+              <span>Obliga a un rival a devolver insectos de su charca. (¡Inútil contra Rana Toro!).</span>
+            </div>
+            <div class="mini-card-tag">
+              <strong>🎯 Cacería Selectiva</strong>
+              <span>Apunta con precisión quirúrgica a un insecto concreto de cualquier charca.</span>
+            </div>
+            <div class="mini-card-tag">
+              <strong>🕷️ Garrapata de Estanque</strong>
+              <span>Parásito molesto que bloquea o drena recursos de una charca enemiga.</span>
+            </div>
+            <div class="mini-card-tag">
+              <strong>💩 Caca de Pájaro</strong>
+              <span>Cae del cielo y bloquea una charca rival hasta que logren limpiarla.</span>
+            </div>
+          </div>
+        </div>
+        <div class="sample-card-preview" style="background:#FFCCD5;">
+          <span style="font-family:var(--font-display); font-size:0.85rem; background:#fff; border:2px solid var(--ink); border-radius:99px; padding:2px 10px;">SABOTAJE</span>
+          <div style="font-size:4rem;">🤮</div>
+          <div>
+            <strong style="font-family:var(--font-display); font-size:1.2rem; display:block;">Vómito Explosivo</strong>
+            <small style="font-weight:600;">¡Arruina el banquete rival!</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="deck-panel" id="panel-defensa">
+        <div>
+          <h3 style="font-size:1.9rem; margin-bottom:10px;">Defensa / Reacción</h3>
+          <p>Tu seguro de vida anfibio. Guárdalas en la mano y lánzalas en el turno de otro jugador para cortarle el rollo en seco.</p>
+          <div class="card-examples-grid">
+            <div class="mini-card-tag">
+              <strong>🪷 Escudo de Nenúfar</strong>
+              <span>Cancela un ataque directo dirigido a tu rana o a tu charca.</span>
+            </div>
+            <div class="mini-card-tag">
+              <strong>👅 Lengüetazo Reflejo</strong>
+              <span>Intercepta un robo o desbarata una Cacería Selectiva en el aire.</span>
+            </div>
+          </div>
+        </div>
+        <div class="sample-card-preview" style="background:#CAF0F8;">
+          <span style="font-family:var(--font-display); font-size:0.85rem; background:#fff; border:2px solid var(--ink); border-radius:99px; padding:2px 10px;">REACCIÓN</span>
+          <div style="font-size:4rem;">🪷</div>
+          <div>
+            <strong style="font-family:var(--font-display); font-size:1.2rem; display:block;">Escudo Nenúfar</strong>
+            <small style="font-weight:600;">Juega fuera de turno</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="deck-panel" id="panel-evento">
+        <div>
+          <h3 style="font-size:1.9rem; margin-bottom:10px;">Evento / Dado</h3>
+          <p>Cartas globales que alteran el ecosistema completo y ponen a rodar el <strong>dado temático</strong> para decidir el destino de todos.</p>
+          <div class="card-examples-grid">
+            <div class="mini-card-tag">
+              <strong>⛈️ Tormenta en el Lodo</strong>
+              <span>Todos tiran el dado temático; quien saque menos pierde insectos.</span>
+            </div>
+            <div class="mini-card-tag">
+              <strong>🦟 Plaga Repentina</strong>
+              <span>Lluvia de bichos o intercambio forzoso de manos según el resultado del dado.</span>
+            </div>
+          </div>
+        </div>
+        <div class="sample-card-preview" style="background:#FFF3B0;">
+          <span style="font-family:var(--font-display); font-size:0.85rem; background:#fff; border:2px solid var(--ink); border-radius:99px; padding:2px 10px;">EVENTO + DADO</span>
+          <div style="font-size:4rem;">🎲</div>
+          <div>
+            <strong style="font-family:var(--font-display); font-size:1.2rem; display:block;">Caos en el Estanque</strong>
+            <small style="font-weight:600;">¡Tira el dado temático!</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="mechanics-highlight">
+        <div class="mechanic-box">
+          <h4>🚫 Bloqueos en Charca (Caca de Pájaro / Garrapata)</h4>
+          <p>
+            Cuando una charca recibe un bloqueo como <strong>Caca de Pájaro</strong>, el jugador afectado queda paralizado y <strong>no puede bajar nuevos insectos ni declarar victoria</strong> hasta que invierta una acción en limpiar su charca o use una carta adecuada.
+          </p>
+        </div>
+        <div class="mechanic-box">
+          <h4>🎯 Cacería Selectiva</h4>
+          <p>
+            A diferencia de los ataques aleatorios, <strong>Cacería Selectiva</strong> permite al atacante elegir exactamente qué insecto de la charca rival quiere eliminar o arrebatar, convirtiéndose en el arma definitiva para frenar al líder de la mesa.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       7. SOBRE EL TFG Y PRODUCCIÓN GRÁFICA
+       ======================================================================== -->
+  <section id="tfg" class="tfg-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Diseño Editorial y Preimpresión</span>
+        <h2>Viabilidad y Producción del TFG</h2>
+        <p>
+          CROAACK ha sido concebido como un proyecto real de <strong>Grado Superior en Diseño y Edición de Publicaciones Impresas y Multimedia</strong>, optimizando cada milímetro para una tirada viable y económica.
+        </p>
+      </div>
+
+      <div class="tfg-grid">
+        <div class="tfg-pill">
+          <h3>📦 Sin Tablero Físico</h3>
+          <p>La mesa es el estanque. Eliminar tableros rígidos reduce drásticamente el coste de fabricación y permite jugar en cualquier sitio.</p>
+        </div>
+
+        <div class="tfg-pill">
+          <h3>📐 Caja Tuckbox Compacta</h3>
+          <p>Estuche troquelado en cartulina gráfica de alto gramaje diseñado a medida para alojar las 58 cartas y el dado temático sin aire sobrante.</p>
+        </div>
+
+        <div class="tfg-pill">
+          <h3>🖨️ Optimización SRA3</h3>
+          <p>Imposición calculada al milímetro en pliego estándar <strong>SRA3 (320 × 450 mm)</strong> para aprovechar al máximo el papel y minimizar mermas de corte.</p>
+        </div>
+
+        <div class="tfg-pill">
+          <h3>🎨 Identidad Gamberra</h3>
+          <p>Ilustración expresiva, cromatismo ácido de alto contraste y jerarquía tipográfica clara para una lectura instantánea en partidas rápidas.</p>
+        </div>
+      </div>
+
+      <div class="card-backs-showcase">
+        <div style="max-width:620px;">
+          <h3 style="font-size:1.6rem; margin-bottom:8px;">🔄 Reversos Diferenciados (Usabilidad en Mesa)</h3>
+          <p>
+            Para evitar confusiones al barajar tras cada partida, las <strong>4 cartas de personaje (ranas)</strong> cuentan con un diseño de reverso exclusivo y contrastado respecto a las <strong>54 cartas del mazo principal</strong>.
+          </p>
+        </div>
+
+        <div class="backs-visual">
+          <div class="back-demo" style="background:var(--bg-dark); color:var(--green-lime);">
+            REVERSO<br>MAZO<br>(54)
+          </div>
+          <div class="back-demo" style="background:var(--pink-tongue); color:#FFFFFF;">
+            REVERSO<br>RANAS<br>(4)
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       8. FOOTER
+       ======================================================================== -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="logo" style="color:#FFFFFF;">
+            <span class="logo-badge" style="color:var(--ink);">CROAACK</span>
+          </div>
+          <p>
+            Juego de cartas de mesa tipo filler diseñado y producido como Trabajo de Fin de Grado Superior (DEPIM). Ilustración, diseño de juego, packaging e imposición editorial.
+          </p>
+        </div>
+
+        <div class="footer-links">
+          <div class="footer-col">
+            <h4>Navegación</h4>
+            <ul>
+              <li><a href="#ranas">Las 4 Facciones</a></li>
+              <li><a href="#como-jugar">Cómo se Juega</a></li>
+              <li><a href="#mazo">El Mazo y Caos</a></li>
+              <li><a href="#tfg">Producción TFG</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4>Autoría y Contacto</h4>
+            <ul>
+              <!-- EDITA AQUÍ TUS DATOS REALES DEL TFG -->
+              <li><strong>Autora:</strong> [Tu Nombre y Apellidos]</li>
+              <li><strong>Centro:</strong> [Nombre de tu Centro Educativo]</li>
+              <li><strong>Portfolio:</strong> <a href="#">[tu-portfolio.com]</a></li>
+              <li><strong>Email:</strong> <a href="mailto:hola@croaack.es">hola@croaack.es</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 CROAACK — Proyecto TFG Diseño y Edición de Publicaciones Impresas y Multimedia.</span>
+        <span>Hecho con 🐸, café y pliegos SRA3.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       JAVASCRIPT: PESTAÑAS, MENÚ MÓVIL, 4 PALETAS VERDES Y RUEDA DE COLOR
+       ======================================================================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Menú hamburguesa para móviles
+      const menuToggle = document.getElementById('menuToggle');
+      const navLinks = document.getElementById('navLinks');
+
+      menuToggle.addEventListener('click', () => {
+        navLinks.classList.toggle('open');
+      });
+
+      navLinks.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => {
+          navLinks.classList.remove('open');
+        });
+      });
+
+      // 2. Sistema de pestañas interactivas para "El Mazo y el Caos"
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const deckPanels = document.querySelectorAll('.deck-panel');
+
+      tabButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          tabButtons.forEach(b => b.classList.remove('active'));
+          deckPanels.forEach(p => p.classList.remove('active'));
+
+          btn.classList.add('active');
+          const targetId = `panel-${btn.getAttribute('data-tab')}`;
+          const targetPanel = document.getElementById(targetId);
+          if (targetPanel) {
+            targetPanel.classList.add('active');
+          }
+        });
+      });
+
+      // 3. Cambiador de las 4 Paletas Verdes + Sincronización con Ruedas de Color
+      const palettes = [
+        {
+          className: '',
+          label: '🎨 Paleta 1/4: Estanque Clásico',
+          dots: ['#8CE034', '#28965A', '#112A24'],
+          values: {
+            '--green-lime': '#8CE034',
+            '--bg-dark': '#112A24',
+            '--bg-pond': '#F3F8EC',
+            '--yellow-bug': '#FFD23F',
+            '--pink-tongue': '#FF4D6D'
+          }
+        },
+        {
+          className: 'theme-toxic',
+          label: '🎨 Paleta 2/4: Pantano Tóxico',
+          dots: ['#38EF7D', '#11998E', '#0D1F22'],
+          values: {
+            '--green-lime': '#38EF7D',
+            '--bg-dark': '#0D1F22',
+            '--bg-pond': '#EFFAF4',
+            '--yellow-bug': '#C77DFF',
+            '--pink-tongue': '#FF2A85'
+          }
+        },
+        {
+          className: 'theme-jungle',
+          label: '🎨 Paleta 3/4: Selva Tropical',
+          dots: ['#52B788', '#2D6A4F', '#0B2518'],
+          values: {
+            '--green-lime': '#52B788',
+            '--bg-dark': '#0B2518',
+            '--bg-pond': '#F4F7F2',
+            '--yellow-bug': '#FFB703',
+            '--pink-tongue': '#FB5607'
+          }
+        },
+        {
+          className: 'theme-moss',
+          label: '🎨 Paleta 4/4: Musgo & Lodo',
+          dots: ['#A7C957', '#6A994E', '#252B1E'],
+          values: {
+            '--green-lime': '#A7C957',
+            '--bg-dark': '#252B1E',
+            '--bg-pond': '#F7F5EB',
+            '--yellow-bug': '#F2CC8F',
+            '--pink-tongue': '#BC4749'
+          }
+        }
+      ];
+
+      let currentPaletteIndex = 0;
+      const paletteBtn = document.getElementById('paletteSwitcherBtn');
+      const paletteLabel = document.getElementById('paletteLabel');
+      const paletteDots = document.getElementById('paletteDots');
+      const customizerToggleBtn = document.getElementById('customizerToggleBtn');
+      const colorPickerPanel = document.getElementById('colorPickerPanel');
+      const resetColorsBtn = document.getElementById('resetColorsBtn');
+
+      const wheelInputs = document.querySelectorAll('.wheel-input');
+      const hexMap = {
+        '--green-lime': document.getElementById('hexLime'),
+        '--bg-dark': document.getElementById('hexDark'),
+        '--bg-pond': document.getElementById('hexPond'),
+        '--yellow-bug': document.getElementById('hexYellow'),
+        '--pink-tongue': document.getElementById('hexPink')
+      };
+
+      function clearInlineOverrides() {
+        wheelInputs.forEach(input => {
+          const cssVar = input.getAttribute('data-var');
+          document.body.style.removeProperty(cssVar);
+        });
+      }
+
+      function syncPickersFromPalette(paletteObj) {
+        wheelInputs.forEach(input => {
+          const cssVar = input.getAttribute('data-var');
+          const hex = paletteObj.values[cssVar];
+          if (hex) {
+            input.value = hex;
+            if (hexMap[cssVar]) {
+              hexMap[cssVar].textContent = hex.toUpperCase();
+            }
+          }
+        });
+      }
+
+      function applyPalette(index) {
+        if (palettes[currentPaletteIndex].className) {
+          document.body.classList.remove(palettes[currentPaletteIndex].className);
+        }
+        clearInlineOverrides();
+
+        currentPaletteIndex = index % palettes.length;
+        const nextPalette = palettes[currentPaletteIndex];
+
+        if (nextPalette.className) {
+          document.body.classList.add(nextPalette.className);
+        }
+
+        paletteLabel.textContent = nextPalette.label;
+        paletteDots.innerHTML = nextPalette.dots
+          .map(color => `<span style="background:${color};"></span>`)
+          .join('');
+
+        syncPickersFromPalette(nextPalette);
+      }
+
+      paletteBtn.addEventListener('click', () => {
+        applyPalette(currentPaletteIndex + 1);
+      });
+
+      // Abrir / cerrar panel de ruedas de color
+      customizerToggleBtn.addEventListener('click', () => {
+        colorPickerPanel.classList.toggle('open');
+      });
+
+      // Cambiar color manualmente con cada rueda (<input type="color">)
+      wheelInputs.forEach(input => {
+        input.addEventListener('input', (e) => {
+          const cssVar = input.getAttribute('data-var');
+          const chosenColor = e.target.value;
+          document.body.style.setProperty(cssVar, chosenColor);
+          if (hexMap[cssVar]) {
+            hexMap[cssVar].textContent = chosenColor.toUpperCase();
+          }
+        });
+      });
+
+      // Restablecer a los valores de la paleta activa actual
+      resetColorsBtn.addEventListener('click', () => {
+        clearInlineOverrides();
+        syncPickersFromPalette(palettes[currentPaletteIndex]);
+      });
+
+      // Inicializar etiquetas HEX al cargar
+      syncPickersFromPalette(palettes[0]);
+    });
+  </script>
+</body>
+</html>
